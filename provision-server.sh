@@ -7,26 +7,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Read secrets from file
-source $SCRIPT_DIR/secrets.env
-
-# Log file will be written here
-logfile=./provision-server.log
-
-# Config
-if [ -z "$hostname" ]; then
-  read -p "Host Name: [server]" hostname
-  hostname=${hostname:-server}
-fi
-if [ -z "$sshPort" ]; then
-  read -p "SSH Port: [22] " sshPort
-  sshPort=${sshPort:-22}
-fi
-
-# Create user
-if ! id $user &>/dev/null; then
-  adduser --gecos "" $user > /dev/null
-  usermod -aG sudo $user > /dev/null
-fi
+[ -f $SCRIPT_DIR/secrets.env ] && source $SCRIPT_DIR/secrets.env
 
 # Function to detect WSL
 is_wsl() {
@@ -42,6 +23,28 @@ is_wsl() {
 
     return 1  # False: Not WSL
 }
+
+
+# Log file will be written here
+logfile=./provision-server.log
+
+if ! is_wsl; then
+  # Config
+  if [ -z "$hostname" ]; then
+    read -p "Host Name: [server]" hostname
+    hostname=${hostname:-server}
+  fi
+  if [ -z "$sshPort" ]; then
+    read -p "SSH Port: [22] " sshPort
+    sshPort=${sshPort:-22}
+  fi
+fi
+
+# Create user
+if ! id $user &>/dev/null; then
+  adduser --gecos "" $user > /dev/null
+  usermod -aG sudo $user > /dev/null
+fi
 
 
 ## Update system
