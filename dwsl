@@ -1,0 +1,70 @@
+#!/bin/bash
+
+command=$1
+name=${2:-TestServer}
+image=${3:-TestServer.tar}
+distro=${3:-Ubuntu-24.04}
+datadir=./data
+
+case "$command" in
+    new)
+        mkdir -p $datadir/
+        wsl --install -d $distro --name $name
+        ;;
+
+    create)
+        mkdir -p $datadir/
+        wsl --import $name $datadir/$name/ $image > /dev/null
+        ;;
+
+    export)
+        wsl --terminate $name > /dev/null
+        wsl --export $name $image > /dev/null
+        ;;
+
+    destroy)
+        wsl --terminate $name > /dev/null
+        wsl --unregister $name > /dev/null 2>&1
+        rm -rf $datadir/$name/
+        ;;
+
+    reset)
+        wsl --terminate $name > /dev/null
+        wsl --unregister $name > /dev/null 2>&1
+        mkdir -p $datadir/
+        rm -rf $datadir/$name/
+        wsl --import $name $datadir/$name/ $image > /dev/null
+        ;;
+
+    restart)
+        "$0" reset $name $image
+        "$0" run $name $image
+        ;;
+
+    run)
+        wsl -d $name -u root -e sh -c "cd /root && exec bash"
+        ;;
+
+    stop)
+        wsl --terminate $name > /dev/null
+        ;;
+
+    *)
+        echo Helper script for managing disposable WSL instances
+        echo
+        echo commands:
+        echo "   dwsl new [name [,distro]]"
+        echo "   dwsl create [name [,image]]"
+        echo "   dwsl export [name [,image]]"
+        echo "   dwsl destroy [name]"
+        echo "   dwsl reset [name [,image]]"
+        echo "   dwsl restart [name [,image]]"
+        echo "   dwsl run [name]"
+        echo "   dwsl stop [name]"
+        echo
+        echo defaults:
+        echo "   name:TestServer"
+        echo "   image:TestServer.tar"
+        echo "   distro:Ubuntu-24.04"
+
+esac
