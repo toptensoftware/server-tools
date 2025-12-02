@@ -40,6 +40,8 @@ if ! is_wsl; then
   fi
 fi
 
+user=${user:-brad}
+
 # Create user
 if ! id $user &>/dev/null; then
   adduser --gecos "" $user > /dev/null
